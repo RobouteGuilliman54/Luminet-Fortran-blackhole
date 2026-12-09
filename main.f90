@@ -8,7 +8,7 @@ integer :: nx,ny,max_order
 logical :: eq15
 type(config) :: cfg
 integer :: ix,iy,od,iu,ios,n0,n1,n2,nd
-real(rk64) :: dx,dy,x,y,th,fl,rv,ra,rb,rpk,fpk
+real(rk64) :: dx,dy,x,y,th,fl,rv,ra,rb,rpk,fpk,oa
 real(rk64) :: xmin,xmax,ymin,ymax
 integer(ik64) :: t0,t1,rate
 namelist /params/ theta_obs,nx,ny,xhalf,yhalf,r_in,r_out,max_order,eq15
@@ -16,7 +16,10 @@ character(len=256) :: nmlfile
 real(rk32),allocatable :: flux(:,:),rvis(:,:),rr0(:,:),rr1(:,:)
 real(ik32),allocatable :: order(:,:)
 
-theta_obs=80.0_rk64
+! The set-up of Luminet's Fig. 11 (Default is observer at 10 deg above the disk).
+print *,"Type the angle of the observer in the z-axis(Default=80)"
+read *,oa
+theta_obs=oa
 nx=2000
 ny=1000
 xhalf=30.0_rk64

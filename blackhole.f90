@@ -16,6 +16,7 @@ logical :: bound
 real(rk64) :: mc,w0,wscale,wmax,psi_f,u1,du,aa
 end type orbit
 
+! Parameters of the picture.
 type :: config
 real(rk64) :: stheta,ctheta,rin,rout,coef,fmax
 integer :: nmax
@@ -23,6 +24,7 @@ end type config
 
 contains
 
+! Orbit constants for impact parameter b. Eqs. (3)-(6), (11)-(13)
 pure subroutine setup_orbit(b,orb)
 real(rk64),intent(in) :: b
 type(orbit),intent(out) :: orb
@@ -73,6 +75,10 @@ end if
 
 end subroutine setup_orbit
 
+! Radius r at which the backward ray has swept the angle psi (measured from
+! the observer's direction).  ok = .false. if the ray has been captured by the
+! blackhole or has already escaped to infinity before reaching that angle.
+
 pure subroutine crossing(orb,psi,r,ok)
 type(orbit),intent(in) :: orb
 real(rk64),intent(in) :: psi
@@ -98,6 +104,9 @@ ok=.true.
 
 end subroutine crossing
 
+! Page & Thorne flux of the thin disk, Eq. (15), in units of 3 M Mdot/(8 pi).
+! coef is sqrt(3)/2 (Page & Thorne reproduces the peak quoted in the paper).
+
 pure function flux_pt(r,coef) result(f)
 real(rk64),intent(in) :: r,coef
 real(rk64) :: f,sr,arg
@@ -109,6 +118,7 @@ arg=((sr+sqrt(3.0_rk64))*(sqrt(6.0_rk64)-sqrt(3.0_rk64)))/((sr-sqrt(3.0_rk64))*(
 f=(sr-sqrt(6.0_rk64)+coef*log(arg))/((r-3.0_rk64)*r**2.5_rk64)
 end function flux_pt
 
+! Radius and value of the maximum of the disk flux.
 pure subroutine flux_peak(coef,rpk,fpk)
 real(rk64),intent(in) :: coef
 real(rk64),intent(out) :: rpk,fpk
@@ -131,6 +141,13 @@ rpk=0.5_rk64*(lo+hi)
 fpk=flux_pt(rpk,coef)
 
 end subroutine flux_peak
+
+! Follow the ray that lands at plate position (x, y) [x right, y up].
+!   flux : observed flux / F_Smax of the first crossing that lies on the disk
+!   rvis : radius of that crossing,  ord : its order (0 = direct image,
+!          1 = secondary image, ..., -1 = the pixel is dark)
+!   r0, r1 : radius of the first and second crossing of the disk plane
+!         (0 if the ray never gets there), whether or not the disk is there.
 
 pure subroutine trace_pixel(x,y,cfg,flux,rvis,ord,r0,r1)
 real(rk64),intent(in) :: x,y
