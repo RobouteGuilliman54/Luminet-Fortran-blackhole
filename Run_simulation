@@ -1,0 +1,2 @@
+./main
+python3 make_image.py Data.out
