@@ -1,0 +1,2 @@
+../src/main 
+python3 make_image.py ../src/Data.out
